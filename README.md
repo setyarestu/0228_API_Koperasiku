@@ -23,12 +23,18 @@ Node.js, Express, MySQL, JWT + refresh token, bcrypt
 | Otorisasi role | Selesai |
 | CRUDS anggota | Selesai |
 | CRUDS jenis simpanan | Selesai |
+| CRUDS simpanan dan rekap | Selesai |
+| CRUDS pinjaman | Selesai |
+| CRUDS angsuran | Selesai |
 <img width="1917" height="1115" alt="image" src="https://github.com/user-attachments/assets/52b98fbc-996c-47fa-b505-8c6281cf29af" />
+<img width="1912" height="1198" alt="Screenshot 2026-12-24 011550" src="https://github.com/user-attachments/assets/5d8313a8-6206-4cb1-b74c-a1ae7173fbaa" />
+<img width="1917" height="1195" alt="Screenshot 2026-12-24 011625" src="https://github.com/user-attachments/assets/f4326b65-be5d-430c-8f98-b9a1d1705061" />
+<img width="1917" height="1198" alt="Screenshot 2026-12-24 011710" src="https://github.com/user-attachments/assets/09e3c8df-5ce7-4a8d-947d-8a027a3db244" />
+<img width="1917" height="1198" alt="Screenshot 2026-12-24 011741" src="https://github.com/user-attachments/assets/36612b01-0b9c-4084-aae4-4af0228828bf" />
+<img width="1917" height="1198" alt="Screenshot 2026-12-24 011805" src="https://github.com/user-attachments/assets/dc67a9a8-dd9c-4079-abe8-92729f6e06ee" />
 
 
-| CRUDS simpanan dan rekap | Belum |
-| CRUDS pinjaman | Belum |
-| CRUDS angsuran | Belum |
+
 
 ## Progress mingguan
 ### 24 November 2026
