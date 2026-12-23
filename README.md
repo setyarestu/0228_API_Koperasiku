@@ -19,10 +19,10 @@ Node.js, Express, MySQL, JWT + refresh token, bcrypt
 ## Status fitur
 | Fitur | Status |
 |---|---|
-| Autentikasi (register, login, refresh, logout) | Belum |
-| Otorisasi role | Belum |
-| CRUDS anggota | Belum |
-| CRUDS jenis simpanan | Belum |
+| Autentikasi (register, login, refresh, logout) | Selesai |
+| Otorisasi role | Selesai |
+| CRUDS anggota | Selesai |
+| CRUDS jenis simpanan | Selesai |
 | CRUDS simpanan dan rekap | Belum |
 | CRUDS pinjaman | Belum |
 | CRUDS angsuran | Belum |
@@ -32,6 +32,13 @@ Node.js, Express, MySQL, JWT + refresh token, bcrypt
 - Menyusun SRS KoperasiKu versi 0.1
 
 ### 22 Desember 2026
-- Setup repository: .gitignore, project Express, contoh konfigurasi env
-- Skema database: Belum
-- Koneksi database: Belum
+- Setup repository: `.gitignore`, project Express, contoh konfigurasi env
+
+### 23 Desember 2026
+- Skema database (`schema.sql`) dan koneksi MySQL (`src/db.js`)
+- Server & error handler (`src/server.js`) serta middleware JWT, role, dan validasi (`src/util.js`)
+- Autentikasi (`src/routes/auth.js`): register, login, refresh, logout dan tes di Postman
+- Seed akun Pengurus (`src/seed.js`) dan CRUDS anggota (`src/routes/users.js`)
+
+### 24 Desember 2026
+- Implementasi dan pengujian CRUDS jenis simpanan (`src/routes/jenis-simpanan.js`) di Postman
