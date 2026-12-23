@@ -23,6 +23,9 @@ Node.js, Express, MySQL, JWT + refresh token, bcrypt
 | Otorisasi role | Selesai |
 | CRUDS anggota | Selesai |
 | CRUDS jenis simpanan | Selesai |
+<img width="1917" height="1115" alt="image" src="https://github.com/user-attachments/assets/52b98fbc-996c-47fa-b505-8c6281cf29af" />
+
+
 | CRUDS simpanan dan rekap | Belum |
 | CRUDS pinjaman | Belum |
 | CRUDS angsuran | Belum |
