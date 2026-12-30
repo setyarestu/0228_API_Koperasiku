@@ -56,13 +56,22 @@ r.get('/:id', async (req, res) => {
   res.json(row);
 });
 
-r.post('/', admin, async (req, res) => {
-  const b = req.body;
-  const jumlah = Number(b.jumlah);
-  need(b.user_id && b.jenis_id && ['setor', 'tarik'].includes(b.tipe), 'user_id, jenis_id, dan tipe (setor/tarik) wajib diisi');
+r.post('/', async (req, res) => {
+  const b = req.body || {};
+  const targetUserId = isAdmin(req) ? (b.user_id || req.user.id) : req.user.id;
+  const jenisId = b.jenis_id ?? b.jenis_simpanan_id;
+  const jumlah = Number(b.jumlah ?? b.nominal);
+
+  if (!isAdmin(req)) {
+    if (b.user_id && Number(b.user_id) !== Number(req.user.id)) {
+      return res.status(403).json({ message: 'Akses ditolak' });
+    }
+  }
+
+  need(targetUserId && jenisId && ['setor', 'tarik'].includes(b.tipe), 'user_id, jenis_id, dan tipe (setor/tarik) wajib diisi');
   need(Number.isFinite(jumlah) && jumlah > 0, 'Jumlah harus lebih dari 0');
 
-  const [[jenis]] = await db.query('SELECT * FROM jenis_simpanan WHERE id = ?', [b.jenis_id]);
+  const [[jenis]] = await db.query('SELECT * FROM jenis_simpanan WHERE id = ?', [jenisId]);
   need(jenis, 'Jenis simpanan tidak ditemukan', 404);
   if (b.tipe === 'setor') {
     need(jumlah >= Number(jenis.minimal_setoran || 0), `Minimal setoran ${jenis.minimal_setoran}`);
@@ -72,7 +81,7 @@ r.post('/', admin, async (req, res) => {
     const [[sumRow]] = await tx.query(
       `SELECT COALESCE(SUM(CASE WHEN tipe = 'setor' THEN jumlah ELSE -jumlah END), 0) AS saldo
        FROM simpanan WHERE user_id = ? AND jenis_id = ? FOR UPDATE`,
-      [b.user_id, b.jenis_id]
+      [targetUserId, jenisId]
     );
     const currentSaldo = Number(sumRow.saldo || 0);
     if (b.tipe === 'tarik') {
@@ -81,7 +90,7 @@ r.post('/', admin, async (req, res) => {
     const [ins] = await tx.query(
       `INSERT INTO simpanan (user_id, jenis_id, tipe, jumlah, tanggal, keterangan)
        VALUES (?, ?, ?, ?, COALESCE(?, CURDATE()), ?)`,
-      [b.user_id, b.jenis_id, b.tipe, jumlah, b.tanggal || null, b.keterangan || '']
+      [targetUserId, jenisId, b.tipe, jumlah, b.tanggal || null, b.keterangan || '']
     );
     return {
       id: ins.insertId,
