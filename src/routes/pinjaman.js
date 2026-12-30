@@ -98,17 +98,51 @@ r.put('/:id/tolak', admin, async (req, res) => {
   res.json({ message: 'Pinjaman ditolak' });
 });
 
-r.put('/:id', admin, async (req, res) => {
-  const b = req.body;
+r.put('/:id', async (req, res) => {
+  const [[row]] = await db.query('SELECT * FROM pinjaman WHERE id = ?', [req.params.id]);
+  need(row, 'Data pinjaman tidak ditemukan', 404);
+
+  const isOwnerPending = row.user_id === req.user.id && row.status === 'Menunggu';
+  need(isAdmin(req) || isOwnerPending, 'Akses ditolak', 403);
+
+  const b = req.body || {};
+  const jumlah = b.jumlah !== undefined ? Number(b.jumlah) : null;
+  const tenorBulan = b.tenor_bulan !== undefined ? Number(b.tenor_bulan) : null;
+
+  if (jumlah !== null) {
+    need(Number.isFinite(jumlah) && jumlah > 0, 'Jumlah pinjaman harus lebih dari 0');
+  }
+  if (tenorBulan !== null) {
+    need(Number.isInteger(tenorBulan) && tenorBulan > 0, 'Tenor harus lebih dari 0');
+  }
+
+  const allowAmountEdit = isAdmin(req) || row.status === 'Menunggu';
   const [upd] = await db.query(
-    `UPDATE pinjaman SET tujuan = COALESCE(?, tujuan), dokumen_path = COALESCE(?, dokumen_path) WHERE id = ?`,
-    [b.tujuan || null, b.dokumen_path || null, req.params.id]
+    `UPDATE pinjaman
+     SET jumlah = COALESCE(?, jumlah),
+         tenor_bulan = COALESCE(?, tenor_bulan),
+         tujuan = COALESCE(?, tujuan),
+         dokumen_path = COALESCE(?, dokumen_path)
+     WHERE id = ?`,
+    [
+      allowAmountEdit ? jumlah : null,
+      allowAmountEdit ? tenorBulan : null,
+      b.tujuan ? String(b.tujuan).trim() : null,
+      b.dokumen_path ? String(b.dokumen_path).trim() : null,
+      req.params.id
+    ]
   );
   need(upd.affectedRows > 0, 'Data pinjaman tidak ditemukan', 404);
   res.json({ message: 'Data pinjaman diubah' });
 });
 
-r.delete('/:id', admin, async (req, res) => {
+r.delete('/:id', async (req, res) => {
+  const [[row]] = await db.query('SELECT * FROM pinjaman WHERE id = ?', [req.params.id]);
+  need(row, 'Data pinjaman tidak ditemukan', 404);
+
+  const isOwnerPending = row.user_id === req.user.id && row.status === 'Menunggu';
+  need(isAdmin(req) || isOwnerPending, 'Akses ditolak', 403);
+
   const [del] = await db.query('DELETE FROM pinjaman WHERE id = ?', [req.params.id]);
   need(del.affectedRows > 0, 'Data pinjaman tidak ditemukan', 404);
   res.json({ message: 'Data pinjaman dihapus' });
