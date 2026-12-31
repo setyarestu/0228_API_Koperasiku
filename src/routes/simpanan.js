@@ -113,7 +113,11 @@ r.put('/:id', admin, async (req, res) => {
   res.json({ message: 'Data diubah' });
 });
 
-r.delete('/:id', admin, async (req, res) => {
+r.delete('/:id', async (req, res) => {
+  const [[row]] = await db.query('SELECT id, user_id FROM simpanan WHERE id = ?', [req.params.id]);
+  need(row, 'Data tidak ditemukan', 404);
+  need(isAdmin(req) || Number(row.user_id) === Number(req.user.id), 'Akses ditolak', 403);
+
   const [del] = await db.query('DELETE FROM simpanan WHERE id = ?', [req.params.id]);
   need(del.affectedRows > 0, 'Data tidak ditemukan', 404);
   res.json({ message: 'Data dihapus' });
